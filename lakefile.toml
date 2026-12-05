@@ -1,0 +1,36 @@
+name = "two_batch_support_estimation"
+version = "0.1.0"
+defaultTargets = ["Results"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "Results"
+srcDir = "proofs"
+roots = [
+  "BatchUpper",
+  "ChainCapacity",
+  "ConditionalCompile",
+  "ConditionalMass",
+  "ConditionalTransfer",
+  "ExactSlices",
+  "ExposureBudget",
+  "FiniteGrid",
+  "FirstActive",
+  "FirstActivePrecision",
+  "GeometricWeights",
+  "MassSimulation",
+  "Multiscale",
+  "NumericDimension",
+  "NumericPrecision",
+  "OrdinalBand",
+  "PivotReplay",
+  "PrefixDimension",
+  "RationalMass",
+  "TestingLower",
+  "TwoRoundOverlap",
+  "UniformTicket",
+]
