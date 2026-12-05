@@ -11,6 +11,7 @@ rev = "v4.34.1"
 name = "Results"
 srcDir = "proofs"
 roots = [
+  "BatchRank",
   "BatchUpper",
   "ChainCapacity",
   "ConditionalCompile",
@@ -23,6 +24,7 @@ roots = [
   "FirstActivePrecision",
   "GeometricWeights",
   "MassSimulation",
+  "MasterTree",
   "Multiscale",
   "NumericDimension",
   "NumericPrecision",
