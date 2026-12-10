@@ -57,7 +57,9 @@ When processing the second batch, eliminate the stored first-batch pivots and ad
 
 ## Verification and further questions
 
-Lean checks the fully adaptive fixed-cap dimension and precision lower bounds, numerical transcript simulation, and component estimates for common histories. The sharp two-batch theorem, including its numerical-oracle transfer and its expected-cost formulation, has a mathematical proof. Its checker does not establish that entire theorem in Lean. The high-confidence tradeoff with an arbitrary intermediate number of batches remains a separate question. The work, formalizations and internal proof reviews were developed with generative AI assistance.
+Lean proves the lower bound of Theorem 1 for both OR queries and exact conditional evaluation. The verified statement quantifies over randomized two-batch strategies and counts their expected submitted queries on each fixed input. The formal proof uses a finite version of the clock experiment. Independent Bernoulli trials mark each label, and the first successful trial selects its geometric mass in the numerical construction. This gives a common first history across several support sizes. The matching upper bound is proved in the paper. [OR lower bound in Lean](../proofs/ORLowerBound.lean) · [Exact conditional-evaluation lower bound in Lean](../proofs/ExactLowerBound.lean)
+
+The high-confidence tradeoff with an arbitrary intermediate number of batches remains a separate question. The work, formalizations and internal proof reviews were developed with generative AI assistance.
 
 ## References
 

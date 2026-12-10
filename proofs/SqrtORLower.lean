@@ -8,7 +8,7 @@ open TestingLower (Bits errorIndicator)
 noncomputable section
 open scoped Classical
 
-private theorem observed_card (m k : ℕ) (x : Bits) :
+theorem observed_card (m k : ℕ) (x : Bits) :
     count (List.range m) k x = ((prefixSupport (m:=m) x k).card : ℝ) := by
   let y : Bits := fun i => decide (i<k) && x i
   have h (l : List ℕ) : count l k x = (TestingLower.countBits true l y : ℝ) := by
@@ -22,20 +22,20 @@ private theorem observed_card (m k : ℕ) (x : Bits) :
   change i ∈ Finset.univ.filter (fun j : Fin m => y j.val=true) ↔ i ∈ Finset.univ.filter _
   simp [y,Finset.mem_filter,and_comm]
 
-private theorem width (m k : ℕ) : (List.range m).countP (fun i => i<k) = min m k := by
+theorem width (m k : ℕ) : (List.range m).countP (fun i => i<k) = min m k := by
   induction m with
   | zero => simp
   | succ m ih =>
     rw [List.range_succ,List.countP_append,ih]
     by_cases h : m<k <;> simp [h] <;> omega
 
-private theorem count_le (l : List ℕ) (k : ℕ) (x : Bits) : count l k x ≤ (l.countP (fun i => i<k): ℝ) := by
+theorem count_le (l : List ℕ) (k : ℕ) (x : Bits) : count l k x ≤ (l.countP (fun i => i<k): ℝ) := by
   induction l with
   | nil => simp [count]
   | cons i l ih =>
     cases h : x i <;> by_cases hi : i<k <;> simp [count,h,hi] at * <;> linarith
 
-private theorem expectation_prefix {m k : ℕ} (hk : k ≤ m) (p : ℕ → ℝ) :
+theorem expectation_prefix {m k : ℕ} (hk : k ≤ m) (p : ℕ → ℝ) :
     expected (List.range m) k p = ∑ i ∈ Finset.range k, p i := by
   have sum (n : ℕ) : expected (List.range n) k p = ∑ i ∈ Finset.range n, if i<k then p i else 0 := by
     induction n with
@@ -44,7 +44,7 @@ private theorem expectation_prefix {m k : ℕ} (hk : k ≤ m) (p : ℕ → ℝ) 
   rw [sum,←Finset.sum_filter]
   congr 1; ext i; simp; omega
 
-private theorem avg_sum {A : Type} [Fintype A] (p : ℕ → ℝ) (l : List ℕ) (x : Bits)
+theorem avg_sum {A : Type} [Fintype A] (p : ℕ → ℝ) (l : List ℕ) (x : Bits)
     (π : A → ℝ) (f : A → Bits → ℝ) : avg p l x (fun y => ∑ s, π s*f s y) = ∑ s, π s*avg p l x (f s) := by
   induction l generalizing x with
   | nil => rfl
@@ -52,7 +52,7 @@ private theorem avg_sum {A : Type} [Fintype A] (p : ℕ → ℝ) (l : List ℕ) 
     simp only [avg,ih,TestingLower.mix,Finset.mul_sum,←Finset.sum_add_distrib]
     apply Finset.sum_congr rfl; intro a _; ring
 
-private theorem mixture {A α : Type} [DecidableEq A] (π : A→ℝ) (pos : ∀ a,0≤π a)
+theorem mixture {A α : Type} [DecidableEq A] (π : A→ℝ) (pos : ∀ a,0≤π a)
     (base : α) (tr : A → SqrtBand.Tree α) (B : ℕ) (pay : ∀ a, Within (tr a) B) (S : Finset A) :
     ∃ t : SqrtBand.Tree α, Within t B ∧ ∀ p f,
       (∑ a∈S,π a)*mean p f t = ∑ a∈S,π a*mean p f (tr a) := by
@@ -113,11 +113,11 @@ private theorem overflow_cost {m b : ℕ} (p : Policy (Pool m) Bool ℝ) (s : Po
   · simp only [ite_eq_left h,one_mul]; exact_mod_cast (show b ≤ cost p (reply s) by unfold cost; unfold overflow at h; omega)
   · simp [h]
 
-private def indicator (P : Prop) : ℝ := if P then 1 else 0
-private def fails (high : Bool) (z θ : ℝ) : Prop := if high then z ≤ θ else θ < z
-private def step (high : Bool) (ε : ℝ) : ℝ := if high then -(ε/4) else ε/4
-private def threshold (ε k : ℝ) : ℝ := k/2+2*ε*k
-private def atypical (high : Bool) (ε k μ d : ℝ) : Prop :=
+def indicator (P : Prop) : ℝ := if P then 1 else 0
+def fails (high : Bool) (z θ : ℝ) : Prop := if high then z ≤ θ else θ < z
+def step (high : Bool) (ε : ℝ) : ℝ := if high then -(ε/4) else ε/4
+def threshold (ε k : ℝ) : ℝ := k/2+2*ε*k
+def atypical (high : Bool) (ε k μ d : ℝ) : Prop :=
   2*k*(step high ε)^2 ≤ step high ε*(d-μ)
 
 private theorem separated (high : Bool) {ε k μ d z : ℝ} (hε : 0<ε) (hd : d≤k)
@@ -137,7 +137,7 @@ private theorem separated (high : Bool) {ε k μ d z : ℝ} (hε : 0<ε) (hd : d
     have ht : μ-d < ε*k/2 := (mul_lt_mul_iff_right₀ he).mp (by nlinarith only [typ])
     simpa [fails,threshold] using (show k/2+2*ε*k < z by simp at hμ; linarith)
 
-private theorem indicator_union {P E D O : Prop} (h : P → E ∨ D ∨ O) :
+theorem indicator_union {P E D O : Prop} (h : P → E ∨ D ∨ O) :
     indicator P ≤ indicator E+indicator D+indicator O := by
   by_cases hp : P
   · rcases h hp with he|hd|ho <;> simp_all [indicator] <;> split_ifs <;> norm_num
@@ -218,14 +218,14 @@ private theorem risk_bound {m b k : ℕ} {A : Type} [Fintype A] (π : A→ℝ) (
   rw [add] at hh
   linarith
 
-private def left (u j : ℕ) := u*2^j
-private def cut (u j : ℕ) := left u j+left u j
+def left (u j : ℕ) := u*2^j
+def cut (u j : ℕ) := left u j+left u j
 
-private theorem cut_le_next (u : ℕ) {i j : ℕ} (h : i<j) : cut u i ≤ left u j := by
+theorem cut_le_next (u : ℕ) {i j : ℕ} (h : i<j) : cut u i ≤ left u j := by
   have he : cut u i=u*2^(i+1) := by simp [cut,left,pow_succ]; ring
   rw [he]; exact Nat.mul_le_mul_left u (Nat.pow_le_pow_right (by decide) h)
 
-private def which (u J i : ℕ) : Option (Fin J) :=
+def which (u J i : ℕ) : Option (Fin J) :=
   if h : ∃ j : Fin J, left u j.val ≤ i ∧ i < cut u j.val then some h.choose else none
 
 private theorem which_band (u : ℕ) {J : ℕ} (j : Fin J) {i : ℕ} (lo : left u j.val ≤ i) (hi : i < cut u j.val) :
@@ -239,7 +239,7 @@ private theorem which_band (u : ℕ) {J : ℕ} (j : Fin J) {i : ℕ} (lo : left 
   · exact h
   · have := cut_le_next u h; omega
 
-private theorem alt_mean {m J : ℕ} (u : ℕ) (j : Fin J) {ε : ℝ} (hε : 0≤ε) (fits : cut u j.val ≤ m) :
+theorem alt_mean {m J : ℕ} (u : ℕ) (j : Fin J) {ε : ℝ} (hε : 0≤ε) (fits : cut u j.val ≤ m) :
     (cut u j.val:ℝ)/2+4*ε*cut u j.val ≤ expected (List.range m) (cut u j.val) (alt (which u J) ε j) := by
   let n := left u j.val
   have hn : cut u j.val=n+n := rfl
@@ -254,7 +254,7 @@ private theorem alt_mean {m J : ℕ} (u : ℕ) (j : Fin J) {ε : ℝ} (hε : 0�
     rw [Finset.sum_congr rfl he]; simp [nsmul_eq_mul]; ring
   rw [hi]; push_cast; linarith
 
-private theorem complement {α : Type} (t : SqrtBand.Tree α) (p : ℕ → ℝ) (g : α → Prop) :
+theorem complement {α : Type} (t : SqrtBand.Tree α) (p : ℕ → ℝ) (g : α → Prop) :
     mean p (fun a => indicator (¬g a)) t + mean p (fun a => indicator (g a)) t = 1 := by
   induction t with
   | leaf a => by_cases h : g a <;> simp [mean,indicator,h]

@@ -36,7 +36,8 @@ def prob {m : ℕ} (x : Fin m → Bool) (w : Vec m) (q : Query m) (a : Sample m)
   if mass x w q.includeAnchor q.pool=0 then (if a=.failure then 1 else 0)
   else unnormalized x w q a/mass x w q.includeAnchor q.pool
 
-private theorem prob_sum {m : ℕ} (x : Fin m → Bool) (w : Vec m) (q : Query m) :
+/-- The conditional oracle distribution includes its empty-query failure. -/
+theorem prob_sum {m : ℕ} (x : Fin m → Bool) (w : Vec m) (q : Query m) :
     ∑ a∈names m,prob x w q a=1 := by
   unfold prob
   split

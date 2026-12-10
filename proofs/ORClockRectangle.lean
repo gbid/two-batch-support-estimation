@@ -8,11 +8,11 @@ variable {n : ℕ} {S : Type*} [Fintype S]
 noncomputable section
 open scoped Classical
 
-private theorem finiteMeasure (π : S → ℝ) (hp : ∀ s, 0 ≤ π s) (norm : ∑ s, π s = 1) :
-    letI : MeasurableSpace S := ⊤
+theorem finiteMeasure (π : S → ℝ) (hp : ∀ s, 0 ≤ π s) (norm : ∑ s, π s = 1) :
+    let : MeasurableSpace S := ⊤
     ∃ μ : Measure S, IsProbabilityMeasure μ ∧ ∀ P : S → Prop,
       μ.real {s | P s} = ∑ s, π s * if P s then (1:ℝ) else 0 := by
-  letI : MeasurableSpace S := ⊤
+  let : MeasurableSpace S := ⊤
   have E : ∑ s, ENNReal.ofReal (π s) = 1 := by
     rw [←ENNReal.ofReal_sum_of_nonneg (fun s _ => hp s),norm,ENNReal.ofReal_one]
   let w := PMF.ofFintype (fun s => ENNReal.ofReal (π s)) E
@@ -22,9 +22,9 @@ private theorem finiteMeasure (π : S → ℝ) (hp : ∀ s, 0 ≤ π s) (norm : 
   rw [measureReal_def,PMF.toMeasure_ofFintype_apply E _ meas,tsum_fintype,ENNReal.toReal_sum]
   · apply sum_congr rfl
     intro s _
-    by_cases h : P s <;> simp [Set.indicator_apply,h,ENNReal.toReal_ofReal (hp s)]
+    by_cases h : P s <;> simp [h,ENNReal.toReal_ofReal (hp s)]
   · intro s _
-    by_cases h : P s <;> simp [Set.indicator_apply,h]
+    by_cases h : P s <;> simp [h]
 
 /-- Every tested dyadic stage forces a first-history likelihood penalty or a
 second-design information cost. The only statistical premise is the submitted
@@ -39,9 +39,9 @@ theorem dyadic_pair (π : S → ℝ) (p : S → Policy (Pool n) Bool ℝ)
     L/2 ≤ 8*(Zcost π p j h (dyadic d) 0 + Zcost π p j h (dyadic d) (16*ε) +
       Kcost π p j h (dyadic d) (16*ε)) := by
   let m := j+h+1
-  letI : MeasurableSpace S := ⊤
+  let : MeasurableSpace S := ⊤
   obtain ⟨μ,hμ,law⟩ := finiteMeasure π hp norm
-  letI : IsProbabilityMeasure μ := hμ
+  let : IsProbabilityMeasure μ := hμ
   let marked (x : Fin n → Fin m → Bool) := univ.filter (fun i => ORClockPrior.active (x i))
   let out (x : Fin n → Fin m → Bool) (s : S) := output (p s) (reply (marked x)) (reply (marked x))
   have card (x : Fin n → Fin m → Bool) : ((marked x).card:ℝ) = count n x := by

@@ -14,7 +14,8 @@ decreasing_by exact Finset.card_erase_lt_of_mem (s.min'_mem h)
 
 def orderTickets {m : ℕ} (s : Pool m) : List TestingLower.Ticket := (ordered s).map (fun i => (i.val,true))
 
-private theorem bounded {m : ℕ} (s : Pool m) : ∀ z∈orderTickets s,z.1 < m := by
+/-- Every ticket in a generated pool belongs to the declared universe. -/
+theorem bounded {m : ℕ} (s : Pool m) : ∀ z∈orderTickets s,z.1 < m := by
   intro z hz
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp hz
   exact i.isLt
@@ -26,7 +27,8 @@ def readIndex {m : ℕ} (r : TestingLower.Reply) : Option (Fin m) :=
   | none => none
   | some ((i,_),_) => if h : i < m then some ⟨i,h⟩ else none
 
-private theorem tickets_eq {m : ℕ} (x : TestingLower.Bits) (s : Pool m) :
+/-- The ordered ticket scan returns the first active coordinate. -/
+theorem tickets_eq {m : ℕ} (x : TestingLower.Bits) (s : Pool m) :
     readIndex (TestingLower.directTickets x Prod.snd (orderTickets s)) = oracle (restrict x) s := by
   induction s using Finset.strongInductionOn with
   | _ s ih =>

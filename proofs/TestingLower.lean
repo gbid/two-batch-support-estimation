@@ -735,8 +735,8 @@ Choose shift=1 for nonempty OR counting, or shift=m for support size of the
 two-ticket family. The allowed domain includes any mixture of fully adaptive
 OR and ticket queries. External uniform ticket-order randomization is a
 particular allowed mixture. -/
-theorem estimation_precision {m : Nat} (a : Estimator m) {ε δ shift : ℝ} (hε : 0 < ε)
-    (hε1 : ε ≤ 1/32) (hδ : 0 < δ) (hδ1 : δ ≤ 1/16) (hs : shift ≤ m)
+theorem estimation_precision_relaxed {m : Nat} (a : Estimator m) {ε δ shift : ℝ} (hε : 0 < ε)
+    (hε1 : ε ≤ 1/32) (hδ : 0 < δ) (hδ1 : δ ≤ 1/8) (hs : shift ≤ m)
     (size : Real.exp (-(m:ℝ)*ε^2) ≤ δ)
     (accurate : ∀ x, estimatorExpect a x (fun z _ => errorIndicator ε (shiftedCount m shift x) z) 0 ≤ δ) :
     (3/8) * ((1-2*δ)*Real.log (1/(2*δ)) - Real.log 2) ≤
@@ -757,6 +757,15 @@ theorem estimation_precision {m : Nat} (a : Estimator m) {ε δ shift : ℝ} (h�
     exact hh.trans (by linarith)
   have hc := oracle_precision test hε hε1 (by positivity : 0 < 2*δ) (by linarith) hlow hhigh
   simpa only [test,priorExpect,decision_eval] using hc
+
+theorem estimation_precision {m : Nat} (a : Estimator m) {ε δ shift : ℝ} (hε : 0 < ε)
+    (hε1 : ε ≤ 1/32) (hδ : 0 < δ) (hδ1 : δ ≤ 1/16) (hs : shift ≤ m)
+    (size : Real.exp (-(m:ℝ)*ε^2) ≤ δ)
+    (accurate : ∀ x, estimatorExpect a x (fun z _ => errorIndicator ε (shiftedCount m shift x) z) 0 ≤ δ) :
+    (3/8) * ((1-2*δ)*Real.log (1/(2*δ)) - Real.log 2) ≤
+      productAverage (1/2-4*ε) (List.range m) (fun _ => false)
+        (fun x => estimatorExpect a x (fun _ k => (k : ℝ)) 0) * (172*ε^2) :=
+  estimation_precision_relaxed a hε hε1 hδ (by linarith) hs size accurate
 
 /-- High-confidence form with a single absolute numerical constant. -/
 theorem logarithmic_precision {m : Nat} (a : Estimator m) {ε δ shift : ℝ} (hε : 0 < ε)
@@ -798,6 +807,28 @@ theorem worst_input {m : Nat} (a : Estimator m) {ε δ shift : ℝ} (hε : 0 < �
   have hpt := product_lt _ hp (by linarith : 1/2-4*ε < 1) (List.range m) (fun _ => false) _ _ h
   rw [lt_div_iff₀ (by positivity)] at hpt
   linarith
+
+/-- Allows simulation loss at the endpoint of the requested confidence range. -/
+theorem worst_input_eighth {m : Nat} (a : Estimator m) {ε δ shift : ℝ} (hε : 0 < ε)
+    (hε1 : ε ≤ 1/32) (hδ : 0 < δ) (hδ1 : δ ≤ 1/8) (hs : shift ≤ m)
+    (size : Real.exp (-(m:ℝ)*ε^2) ≤ δ)
+    (accurate : ∀ x, estimatorExpect a x (fun z _ => errorIndicator ε (shiftedCount m shift x) z) 0 ≤ δ) :
+    ∃ x : Bits, Real.log (1/δ) / (3000*ε^2) ≤ estimatorExpect a x (fun _ k => (k : ℝ)) 0 := by
+  have hw := estimation_precision_relaxed a hε hε1 hδ hδ1 hs size accurate
+  have hlog : 3 * Real.log 2 ≤ Real.log (1/δ) := by
+    have hb : (2:ℝ)^3 ≤ 1/δ := (le_div_iff₀ hδ).2 (by norm_num; linarith)
+    simpa [Real.log_pow] using Real.log_le_log (by norm_num) hb
+  have he : Real.log (1/(2*δ)) = Real.log (1/δ) - Real.log 2 := by
+    simp only [one_div,Real.log_inv,Real.log_mul (by norm_num : (2:ℝ) ≠ 0) hδ.ne']; ring
+  have h2 := Real.log_pos (by norm_num : (1:ℝ)<2)
+  have hp := mul_le_mul_of_nonneg_right (show (3:ℝ)/4 ≤ 1-2*δ by linarith)
+    (show 0 ≤ Real.log (1/δ)-Real.log 2 by linarith)
+  rw [he] at hw
+  by_contra! h
+  have hb : (0:ℝ) < 1/2-4*ε := by linarith
+  have hpt := product_lt _ hb (by linarith : 1/2-4*ε<1) (List.range m) (fun _ => false) _ _ h
+  rw [lt_div_iff₀ (by positivity)] at hpt
+  nlinarith only [hw,hlog,hp,h2,hpt]
 
 end
 end TestingLower
