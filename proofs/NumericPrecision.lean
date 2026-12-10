@@ -5,7 +5,8 @@ namespace NumericPrecision
 open FirstActive ConditionalCompile ConditionalMass PivotReplay ConditionalTransfer FirstActivePrecision
 noncomputable section
 
-private theorem realize {m : ℕ} {A : Type} [DecidableEq A] (π : A→ℝ) (pos : ∀ a,0≤π a)
+/-- Compile a finite weighted mixture into independent estimator coins. -/
+theorem realize {m : ℕ} {A : Type} [DecidableEq A] (π : A→ℝ) (pos : ∀ a,0≤π a)
     (E : A→TestingLower.Estimator m) (S : Finset A) :
     ∃ mix : TestingLower.Estimator m, ∀ x f k,
       (∑ a∈S,π a)*TestingLower.estimatorExpect mix x f k =
